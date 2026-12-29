@@ -93,7 +93,8 @@ npm run dev
 
 Google sign-in, payments, image uploads, email and shipping need real credentials; see
 [Configuration](#configuration). On localhost the login page also shows development-only
-buttons that sign in without Google.
+buttons that sign in without Google. The backend accepts them only in the `dev` or `local`
+profile.
 
 ### Run with Docker Compose
 

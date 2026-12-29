@@ -132,7 +132,7 @@ All endpoints listed in backend spec §8, via `src/api/*`. Conventions:
 - JWT, user, and `tokenExpiry` (2 h) are stored in `localStorage`. The request interceptor logs out on expiry, and the response interceptor logs out on 401 and redirects to `/login` with a "session expired" flag.
 - `SessionManager` handles session lifecycle in the UI.
 - `ProtectedRoute` requires a logged-in user; the admin guard requires `user.role === 'ADMIN'`. **These are UX only; the backend enforces access.**
-- **Dev login** (localhost and non-production builds only) logs in as a configured email without Google.
+- **Dev login** (localhost and non-production builds only) logs in as a configured email without Google. The backend accepts it only in the `dev` or `local` profile.
 
 ## 12. Security Requirements
 
@@ -144,7 +144,7 @@ Current:
 - The static file server blocks path traversal.
 
 **Open security items (found during baseline review — need approval to fix):**
-1. **CRITICAL (backend + frontend): login without proof.** `POST /api/auth/google` without `idToken` falls back to a legacy path (`AuthServiceImpl.googleLoginFromRequest`) that issues a JWT for **any email the caller sends**, including admin accounts, in every environment. The frontend's dev login depends on this path. Fix: remove the legacy branch in the backend (or allow it only in the `dev` profile), and point dev login at a dev-only backend mechanism.
+1. **Fixed 2026-12-29 (backend): login without proof.** `POST /api/auth/google` requires a verified `idToken`. Dev login sends only an email, so it needs a backend running the `dev` or `local` profile.
 2. `BlogPostPage` renders `post.content` with `dangerouslySetInnerHTML` **without sanitizing it**. Admin-only content today, but a stolen admin account (see #1) becomes stored XSS for all visitors. Fix: sanitize on save (backend) and/or render (frontend, e.g. DOMPurify; new dependency needs approval).
 3. JWT is kept in `localStorage`, so any XSS can steal it. Acceptable for now if #2 is fixed; consider HttpOnly cookies later.
 4. The default dev admin email in `src/config/index.ts` and `.env.example` is a real personal address. Use a placeholder.
@@ -242,9 +242,8 @@ WCAG 2.2 AA: semantic landmarks, one `h1` per page, labelled form controls, keyb
 | 2026-12-29 | Cleanup only: removed unused React Query, API methods, CSS and config; unused locals now fail the build | Awaiting review |
 
 Recommended follow-ups (each needs separate approval, highest priority first):
-1. **CRITICAL:** close the unverified Google-login path (backend) and rework dev login (§12 #1).
-2. Sanitize blog HTML (§12 #2).
-3. Add `lint` and `npm test` to CI.
-4. Resolve the `/blog` vs `/blogs` duplicate.
-5. Run the container as non-root and add a `HEALTHCHECK` on `/healthz`.
-6. Replace the personal email used as the dev-login default.
+1. Sanitize blog HTML (§12 #2).
+2. Add `lint` and `npm test` to CI.
+3. Resolve the `/blog` vs `/blogs` duplicate.
+4. Run the container as non-root and add a `HEALTHCHECK` on `/healthz`.
+5. Replace the personal email used as the dev-login default.

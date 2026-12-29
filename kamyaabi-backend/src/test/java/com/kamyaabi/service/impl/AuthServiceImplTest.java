@@ -1,5 +1,8 @@
 package com.kamyaabi.service.impl;
 
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.json.webtoken.JsonWebSignature;
 import com.kamyaabi.dto.response.AuthResponse;
 import com.kamyaabi.dto.response.UserResponse;
 import com.kamyaabi.entity.User;
@@ -13,9 +16,14 @@ import com.kamyaabi.service.DeliveryEstimateService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.env.MockEnvironment;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,6 +44,7 @@ class AuthServiceImplTest {
     @Mock private UserMapper userMapper;
     @Mock private DeliveryEstimateService deliveryEstimateService;
     @Mock private UserDeliveryEstimateRepository estimateRepository;
+    @Spy private MockEnvironment environment = new MockEnvironment();
 
     @InjectMocks private AuthServiceImpl authService;
 
@@ -81,6 +90,77 @@ class AuthServiceImplTest {
         assertThatThrownBy(() -> authService.googleLogin("invalid-token"))
                 .isInstanceOf(UnauthorizedException.class)
                 .hasMessageContaining("Failed to verify Google ID token");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"prod", "docker", "test", "dev,prod", "local,prod"})
+    void googleLoginFromRequest_withoutIdToken_shouldBeRejectedOutsideDevelopment(String profiles) {
+        environment.setActiveProfiles(profiles.split(","));
+
+        assertThatThrownBy(() -> authService.googleLoginFromRequest(Map.of("email", "test@kamyaabi.in")))
+                .isInstanceOf(UnauthorizedException.class)
+                .hasMessage("Google ID token is required");
+        assertThatThrownBy(() -> authService.googleLoginFromRequest(Map.of("idToken", " ", "email", "test@kamyaabi.in")))
+                .isInstanceOf(UnauthorizedException.class);
+        verifyNoInteractions(userRepository, jwtTokenProvider);
+    }
+
+    @Test
+    void googleLoginFromRequest_withoutAnyProfile_shouldBeRejected() {
+        assertThatThrownBy(() -> authService.googleLoginFromRequest(Map.of("email", "test@kamyaabi.in")))
+                .isInstanceOf(UnauthorizedException.class);
+        verifyNoInteractions(userRepository, jwtTokenProvider);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"dev", "local"})
+    void googleLoginFromRequest_withoutIdToken_shouldWorkInDevelopment(String profile) {
+        environment.setActiveProfiles(profile);
+        stubSuccessfulLogin();
+
+        AuthResponse response = authService.googleLoginFromRequest(Map.of("email", "test@kamyaabi.in"));
+
+        assertThat(response.token()).isEqualTo("jwt-token");
+    }
+
+    @Test
+    void googleLoginFromRequest_verifiedIdToken_shouldUseTokenEmailInProduction() throws Exception {
+        environment.setActiveProfiles("prod");
+        stubGoogleToken("test@kamyaabi.in", true);
+        stubSuccessfulLogin();
+
+        AuthResponse response = authService.googleLoginFromRequest(
+                Map.of("idToken", "google-token", "email", "admin@kamyaabi.in"));
+
+        assertThat(response.token()).isEqualTo("jwt-token");
+        verify(userRepository, never()).findByEmail("admin@kamyaabi.in");
+    }
+
+    @Test
+    void googleLogin_unverifiedEmail_shouldBeRejected() throws Exception {
+        stubGoogleToken("test@kamyaabi.in", false);
+
+        assertThatThrownBy(() -> authService.googleLogin("google-token"))
+                .isInstanceOf(UnauthorizedException.class)
+                .hasMessage("Google account email is not verified");
+        verifyNoInteractions(userRepository, jwtTokenProvider);
+    }
+
+    private void stubGoogleToken(String email, boolean emailVerified) throws Exception {
+        GoogleIdToken.Payload payload = new GoogleIdToken.Payload();
+        payload.setEmail(email);
+        payload.setEmailVerified(emailVerified);
+        payload.setSubject("google-123");
+        GoogleIdToken token = new GoogleIdToken(new JsonWebSignature.Header(), payload, new byte[0], new byte[0]);
+        GoogleIdTokenVerifier verifier = mock(GoogleIdTokenVerifier.class);
+        when(verifier.verify("google-token")).thenReturn(token);
+        ReflectionTestUtils.setField(authService, "cachedVerifier", verifier);
+    }
+
+    private void stubSuccessfulLogin() {
+        when(userRepository.findByEmail("test@kamyaabi.in")).thenReturn(Optional.of(user));
+        when(jwtTokenProvider.generateToken(1L, "test@kamyaabi.in", "USER")).thenReturn("jwt-token");
+        when(userMapper.toResponse(user)).thenReturn(userResponse);
     }
 
     @Test

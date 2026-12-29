@@ -248,7 +248,7 @@ Current controls:
 - Uploads: content-type validated in service layer.
 
 **Open security items (found during baseline review — need a decision, not yet changed):**
-0. **CRITICAL — login without proof.** `POST /api/auth/google` without an `idToken` falls back to `processGoogleUser(request)` (`AuthServiceImpl.googleLoginFromRequest`). That path trusts the caller-supplied `email` and issues a JWT for that account, **including ADMIN accounts**, in every profile, production included. The real frontend login always sends `idToken`; only the localhost "dev login" uses this path. Fix: remove the legacy branch, or allow it only in the `dev` profile.
+0. **Fixed 2026-12-29 — login without proof.** `POST /api/auth/google` now requires a verified `idToken` whose email Google has verified. Login by email alone works only for local development: the `dev` or `local` profile must be active and `prod` must not be.
 1. `ShiprocketWebhookController` is public and `app.shiprocket.webhook-secret` is configured but **never checked** in code.
 2. `/h2-console/**` is `permitAll` in all profiles (harmless in prod only because H2 is not used there).
 3. `docker-compose.prod.yml` supplies a **default `JWT_SECRET`** if none is set — prod should fail fast instead.
@@ -356,9 +356,9 @@ Deployment gaps vs CLAUDE.md (not yet changed): container runs as root, no Docke
 |---|---|---|
 | 2026-11-11 | Baseline spec created from existing code | Awaiting approval |
 | 2026-12-29 | Cleanup only: removed uncalled repository queries, tidied imports. No API, schema or behaviour change | Awaiting review |
+| 2026-12-29 | Security: reject Google login without a verified ID token outside development (§12 item 0) | Approved |
 
 Recommended follow-ups (each needs separate approval):
-0. **CRITICAL:** Reject `POST /api/auth/google` requests without a verified `idToken` outside the `dev` profile (§12 item 0).
 1. Verify Shiprocket webhook secret/token on `POST /api/webhooks/shiprocket`.
 2. Switch prod `ddl-auto` from `update` to `validate`.
 3. Remove default `JWT_SECRET` fallback in `docker-compose.prod.yml`.

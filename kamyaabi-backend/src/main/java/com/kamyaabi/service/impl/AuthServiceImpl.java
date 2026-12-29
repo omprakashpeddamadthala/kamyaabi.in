@@ -18,6 +18,8 @@ import com.kamyaabi.service.AuthService;
 import com.kamyaabi.service.DeliveryEstimateService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,11 +33,14 @@ import java.util.Map;
 @Transactional
 public class AuthServiceImpl implements AuthService {
 
+    private static final Profiles DEV_LOGIN_PROFILES = Profiles.of("(dev | local) & !prod");
+
     private final UserRepository userRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final UserMapper userMapper;
     private final DeliveryEstimateService deliveryEstimateService;
     private final UserDeliveryEstimateRepository estimateRepository;
+    private final Environment environment;
 
     @Value("${spring.security.oauth2.client.registration.google.client-id}")
     private String googleClientId;
@@ -49,12 +54,14 @@ public class AuthServiceImpl implements AuthService {
                            JwtTokenProvider jwtTokenProvider,
                            UserMapper userMapper,
                            DeliveryEstimateService deliveryEstimateService,
-                           UserDeliveryEstimateRepository estimateRepository) {
+                           UserDeliveryEstimateRepository estimateRepository,
+                           Environment environment) {
         this.userRepository = userRepository;
         this.jwtTokenProvider = jwtTokenProvider;
         this.userMapper = userMapper;
         this.deliveryEstimateService = deliveryEstimateService;
         this.estimateRepository = estimateRepository;
+        this.environment = environment;
     }
 
     private GoogleIdTokenVerifier getVerifier() {
@@ -80,7 +87,11 @@ public class AuthServiceImpl implements AuthService {
         if (idToken != null && !idToken.trim().isEmpty()) {
             return googleLogin(idToken);
         }
-        log.warn("Using legacy Google login format (no idToken key). Clients should migrate to ID-token verification.");
+        if (!environment.acceptsProfiles(DEV_LOGIN_PROFILES)) {
+            log.warn("Rejected Google login without an ID token");
+            throw new UnauthorizedException("Google ID token is required");
+        }
+        log.warn("Development login without Google verification");
         return processGoogleUser(request);
     }
 
@@ -105,6 +116,10 @@ public class AuthServiceImpl implements AuthService {
                 }
 
                 GoogleIdToken.Payload payload = googleIdToken.getPayload();
+                if (!Boolean.TRUE.equals(payload.getEmailVerified())) {
+                    log.warn("Rejected Google login with an unverified email");
+                    throw new UnauthorizedException("Google account email is not verified");
+                }
 
                 String email = payload.getEmail();
                 Object nameObj = payload.get("name");
