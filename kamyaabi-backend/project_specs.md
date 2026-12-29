@@ -34,7 +34,7 @@ Java **21** (LTS). Build and runtime images use Eclipse Temurin 21.
 
 ## 4. Spring Boot Version
 
-Spring Boot **4.1.1** (Spring Framework 7, Jackson 3). Upgraded from 3.2.5 — see `MIGRATION_REPORT.md`.
+Spring Boot **4.1.1** (Spring Framework 7, Jackson 3). Upgraded from 3.2.5.
 This intentionally overrides the "Spring Boot 3.x" default in CLAUDE.md §5.
 
 ## 5. Technology Stack
@@ -44,7 +44,7 @@ This intentionally overrides the "Spring Boot 3.x" default in CLAUDE.md §5.
 | Build | Maven 3.9 |
 | Web | spring-boot-starter-webmvc, RestTemplate (starter-restclient) |
 | Persistence | Spring Data JPA / Hibernate |
-| Database | PostgreSQL (prod), H2 in-memory (dev/test) |
+| Database | PostgreSQL (prod), H2 in-memory (dev/test). Product list, search and category queries need PostgreSQL (`DISTINCT ON`) and return 500 on H2 |
 | Migrations | Flyway 13.3.0 (`db/migration`, V0–V29) — enabled in prod only |
 | Security | Spring Security, OAuth2 Client (Google), JJWT 0.12.5 (HS256) |
 | Validation | Jakarta Bean Validation + custom `IndianAddressValidator` |
@@ -66,7 +66,7 @@ This intentionally overrides the "Spring Boot 3.x" default in CLAUDE.md §5.
 Layered monolith:
 
 ```
-Nginx (host, TLS) ──► frontend container (React/Vite, prerendered) ──► backend container (Spring Boot :8080) ──► PostgreSQL
+Nginx (host, TLS) ──► frontend container (Node SSR server + React) ──► backend container (Spring Boot :8080) ──► PostgreSQL
                                                                          ├─► Razorpay, Shiprocket, Cloudinary
                                                                          ├─► SendGrid / SMTP, ChatMitra (WhatsApp)
                                                                          └─► Google (OAuth2 / ID token)
@@ -248,7 +248,7 @@ Current controls:
 - Uploads: content-type validated in service layer.
 
 **Open security items (found during baseline review — need a decision, not yet changed):**
-0. **CRITICAL — login without proof.** `POST /api/auth/google` without an `idToken` falls back to `processGoogleUser(request)` (`AuthServiceImpl.googleLoginFromRequest`). That path trusts the caller-supplied `email` and issues a JWT for that account, **including ADMIN accounts**, in every profile, production included. The real frontend login always sends `idToken`; only the localhost "dev login" uses this path. Fix: remove the legacy branch, or allow it only in the `dev` profile.
+0. **Fixed 2026-12-29 — login without proof.** `POST /api/auth/google` now requires a verified `idToken` whose email Google has verified. Login by email alone works only for local development: the `dev` or `local` profile must be active and `prod` must not be.
 1. `ShiprocketWebhookController` is public and `app.shiprocket.webhook-secret` is configured but **never checked** in code.
 2. `/h2-console/**` is `permitAll` in all profiles (harmless in prod only because H2 is not used there).
 3. `docker-compose.prod.yml` supplies a **default `JWT_SECRET`** if none is set — prod should fail fast instead.
@@ -318,7 +318,7 @@ Current controls:
 
 - Backend: sitemap index + split sitemaps (products, blogs, categories, images), `robots.txt` referencing the sitemap, unique slugs for products/categories/blog/tags, product SEO fields (title, description, keywords), blog RSS, `/api/products/{id}/redirect` for old id-based URLs, real 404s for missing resources.
 - Only active products, published blog posts and public categories appear in sitemaps.
-- Frontend (separate app): React + `react-helmet-async` for meta/canonical/OG/JSON-LD, build-time prerendering (`scripts/prerender.mjs`) so crawlers receive HTML.
+- Frontend (separate app): React + `react-helmet-async` for meta/canonical/OG/JSON-LD, server-side rendering (`server/index.mjs`) so crawlers receive HTML.
 - No ranking guarantees.
 
 ## 19. Testing Strategy
@@ -355,9 +355,10 @@ Deployment gaps vs CLAUDE.md (not yet changed): container runs as root, no Docke
 | Date | Change | Status |
 |---|---|---|
 | 2026-11-11 | Baseline spec created from existing code | Awaiting approval |
+| 2026-12-29 | Cleanup only: removed uncalled repository queries, tidied imports. No API, schema or behaviour change | Awaiting review |
+| 2026-12-29 | Security: reject Google login without a verified ID token outside development (§12 item 0) | Approved |
 
 Recommended follow-ups (each needs separate approval):
-0. **CRITICAL:** Reject `POST /api/auth/google` requests without a verified `idToken` outside the `dev` profile (§12 item 0).
 1. Verify Shiprocket webhook secret/token on `POST /api/webhooks/shiprocket`.
 2. Switch prod `ddl-auto` from `update` to `validate`.
 3. Remove default `JWT_SECRET` fallback in `docker-compose.prod.yml`.

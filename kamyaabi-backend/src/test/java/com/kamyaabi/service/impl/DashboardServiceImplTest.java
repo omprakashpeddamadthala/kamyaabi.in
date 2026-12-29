@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -67,7 +68,7 @@ class DashboardServiceImplTest {
     void getAnalytics_shouldZeroFillMissingDays() {
         LocalDate start = LocalDate.of(2026, 4, 20);
         LocalDate end = LocalDate.of(2026, 4, 23);
-        List<Object[]> rows = new java.util.ArrayList<>();
+        List<Object[]> rows = new ArrayList<>();
         rows.add(new Object[]{Date.valueOf(LocalDate.of(2026, 4, 21)), 2L, new BigDecimal("500.00")});
         when(orderRepository.aggregateDaily(any(), any(), any())).thenReturn(rows);
 

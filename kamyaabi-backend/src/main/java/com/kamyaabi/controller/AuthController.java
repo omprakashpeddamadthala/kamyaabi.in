@@ -41,8 +41,7 @@ public class AuthController {
 
     @PostMapping("/google")
     @Operation(summary = "Google OAuth2 login",
-            description = "Authenticate with a Google ID token (preferred) and receive a JWT. "
-                    + "Legacy user-info payloads are still accepted for backward compatibility.")
+            description = "Exchange a Google ID token, sent as idToken, for a JWT.")
     public ResponseEntity<ApiResponse<AuthResponse>> googleLogin(@RequestBody Map<String, Object> request) {
         log.info("Google login request received");
         AuthResponse response = authService.googleLoginFromRequest(request);

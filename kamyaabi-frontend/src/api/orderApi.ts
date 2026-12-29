@@ -17,11 +17,6 @@ export const orderApi = {
   getById: (id: number) =>
     axiosInstance.get<ApiResponse<Order>>(`/api/orders/${id}`),
 
-  getInvoiceUrl: (id: number) =>
-    axiosInstance.get<ApiResponse<{ invoiceUrl: string }>>(`/api/orders/${id}/invoice`, {
-      params: { format: 'url' },
-    }),
-
   downloadInvoice: (id: number) =>
     axiosInstance.get<Blob>(`/api/orders/${id}/invoice`, { responseType: 'blob' }),
 

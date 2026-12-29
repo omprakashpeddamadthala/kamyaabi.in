@@ -1,6 +1,8 @@
 package com.kamyaabi.repository;
 
 import com.kamyaabi.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,8 +17,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByPhoneNumber(String phoneNumber);
     boolean existsByEmail(String email);
 
-    org.springframework.data.domain.Page<User> findByEmailContainingIgnoreCaseOrNameContainingIgnoreCase(
-            String email, String name, org.springframework.data.domain.Pageable pageable);
+    Page<User> findByEmailContainingIgnoreCaseOrNameContainingIgnoreCase(
+            String email, String name, Pageable pageable);
 
     @Query("SELECT u.email FROM User u WHERE u.role = :role AND u.status = :status")
     List<String> findEmailsByRoleAndStatus(@Param("role") User.Role role,

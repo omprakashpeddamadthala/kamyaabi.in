@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
+import java.util.Base64;
 import java.util.Date;
 
 @Slf4j
@@ -20,7 +21,7 @@ public class JwtTokenProvider {
     public JwtTokenProvider(AppProperties appProperties) {
         this.appProperties = appProperties;
         byte[] keyBytes = Decoders.BASE64.decode(
-                java.util.Base64.getEncoder().encodeToString(
+                Base64.getEncoder().encodeToString(
                         appProperties.getJwt().getSecret().getBytes()));
         this.key = Keys.hmacShaKeyFor(keyBytes);
     }

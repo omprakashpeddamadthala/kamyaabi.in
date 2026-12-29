@@ -11,9 +11,6 @@ export const wishlistApi = {
   removeItem: (productId: number) =>
     axiosInstance.delete<ApiResponse<Wishlist>>(`/api/wishlist/items/${productId}`),
 
-  checkProduct: (productId: number) =>
-    axiosInstance.get<ApiResponse<boolean>>(`/api/wishlist/check/${productId}`),
-
   getProductIds: () =>
     axiosInstance.get<ApiResponse<number[]>>('/api/wishlist/product-ids'),
 };

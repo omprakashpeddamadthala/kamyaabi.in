@@ -6,6 +6,8 @@ import com.kamyaabi.entity.Order;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 public interface OrderService {
     OrderResponse createOrder(Long userId, OrderRequest request);
     OrderResponse getOrderById(Long orderId);
@@ -13,7 +15,7 @@ public interface OrderService {
     Page<OrderResponse> getAllOrders(Pageable pageable);
     Page<OrderResponse> getOrders(String statusFilter, Pageable pageable);
     Page<OrderResponse> getOrdersByStatus(Order.OrderStatus status, Pageable pageable);
-    Page<OrderResponse> getOrdersByStatuses(java.util.List<Order.OrderStatus> statuses, Pageable pageable);
+    Page<OrderResponse> getOrdersByStatuses(List<Order.OrderStatus> statuses, Pageable pageable);
     OrderResponse updateOrderStatus(Long orderId, Order.OrderStatus status);
 
     OrderResponse refreshShipmentStatus(Long orderId);

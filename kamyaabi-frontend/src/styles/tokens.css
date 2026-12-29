@@ -197,19 +197,6 @@ textarea,
   animation: kamyaabiFadeUp var(--transition-bounce) both;
 }
 
-.text-truncate {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.text-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;  
-  overflow: hidden;
-}
-
 @media (max-width: 900px) {
   .responsive-table {
     background: transparent !important;

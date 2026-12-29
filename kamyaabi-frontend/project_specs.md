@@ -35,22 +35,21 @@ React **18.3**, TypeScript **~5.5** (strict), Vite **5.4**, React Router **6.26*
 
 | Area | Technology |
 |---|---|
-| UI | React 18, MUI 5 (+ icons), Emotion, custom `components/ui` primitives |
+| UI | React 18, MUI 5 (+ icons), Emotion |
 | Styling | MUI theme (`src/theme/theme.ts`), CSS tokens (`src/styles/tokens.css`, `responsive.css`) |
 | Routing | React Router 6 with `lazy()` pages |
 | State | Redux Toolkit + react-redux (`auth`, `cart`, `products`, `orders`, `wishlist`) |
-| Data fetching | Axios (`src/api/*`); `@tanstack/react-query` provider configured but **no `useQuery` usage yet** |
+| Data fetching | Axios (`src/api/*`) |
 | Head / SEO | react-helmet-async (`Seo`, `SiteHead`) + Node SSR server (`server/render.mjs`) |
 | Auth | `@react-oauth/google` (ID token), WhatsApp OTP via backend |
 | Payments | Razorpay Checkout script (`utils/loadRazorpay.ts`) |
-| Rich text | Tiptap 3 (admin blog editor), lowlight |
+| Rich text | Tiptap 3 (admin blog editor) |
 | Charts | Recharts 3 (admin analytics) |
 | Media | Cloudinary URLs (`utils/cloudinary.ts`), yet-another-react-lightbox |
 | PWA | vite-plugin-pwa (autoUpdate; caches CSS, Cloudinary images, Google Fonts) |
 | Analytics | Google Analytics 4 (gtag) via `SiteHead` |
 | Lint | ESLint 9, typescript-eslint, react-hooks, react-refresh |
 | Tests | Node built-in test runner (`server/index.test.mjs`) |
-| Legacy | Puppeteer + serve-handler for `scripts/prerender.mjs` (not used by Docker build) |
 
 ## 6. Application Architecture
 
@@ -74,7 +73,6 @@ Browser ──► Host Nginx (TLS) ──► frontend container: Node server (se
 | Path | Contents |
 |---|---|
 | `src/api` | 21 modules: address, admin, auth, blog, cart, category, coupon, error, gallery, heroBanner, order, payment, product, productTag, profile, review, settings, shipping, tracking, wishlist + `axiosInstance` |
-| `src/components/ui` | Avatar, Badge, Breadcrumb, Button, Card, Drawer, Input, Modal, Pagination, Select, Skeleton, Tabs, Textarea, Toast, Tooltip |
 | `src/components/common` | Seo, SiteHead, ErrorBoundary, ApiErrorNotifier, SessionManager, GlobalLoadingBar, ProductCard(+Skeleton), dialogs, toasts, tracking widget, fly-to-cart |
 | `src/components/layout` | Navbar, Footer, Layout |
 | `src/components/product` | Gallery, lightboxes, reviews/FAQ tabs, delivery section, related products, sticky add-to-cart, wishlist toggle |
@@ -83,7 +81,7 @@ Browser ──► Host Nginx (TLS) ──► frontend container: Node server (se
 | `src/config` | `index.ts` (env config), `images.ts` |
 | `src/features` | Redux slices: auth, cart, order, product, wishlist |
 | `src/hooks` | checkout addresses/coupons, pincode check, place order, product data/form/reviews, public settings, reveal-on-scroll |
-| `src/pages`, `src/pages/admin` | Route pages (24 storefront/blog-admin + 20 admin) |
+| `src/pages`, `src/pages/admin` | Route pages (storefront, blog admin, admin) |
 | `src/routes` | `AppRoutes.tsx` with `ProtectedRoute` and admin role guard |
 | `src/types` | Shared TS types for backend DTOs |
 | `src/utils` | apiError, bootstrapData, cloudinary, download, globalErrorReporter, loadRazorpay, logger, orderStatusUtils, productDetail, productUrl |
@@ -126,7 +124,6 @@ All endpoints listed in backend spec §8, via `src/api/*`. Conventions:
 - **Redux slices:** `auth` (user, token from localStorage, `googleLogin`, `fetchCurrentUser`), `cart`, `wishlist`, `products`, `orders`.
 - **Local hooks** for page data (product detail, reviews, checkout, settings).
 - **Bootstrap data:** SSR-injected JSON read by `utils/bootstrapData.ts` to avoid a double fetch on first load.
-- **React Query** client configured (`staleTime` 5 min, `gcTime` 30 min, `retry` 1) but currently unused; a decision is needed to adopt or remove it (§23).
 
 ## 11. Authentication and Authorization (client)
 
@@ -135,19 +132,19 @@ All endpoints listed in backend spec §8, via `src/api/*`. Conventions:
 - JWT, user, and `tokenExpiry` (2 h) are stored in `localStorage`. The request interceptor logs out on expiry, and the response interceptor logs out on 401 and redirects to `/login` with a "session expired" flag.
 - `SessionManager` handles session lifecycle in the UI.
 - `ProtectedRoute` requires a logged-in user; the admin guard requires `user.role === 'ADMIN'`. **These are UX only; the backend enforces access.**
-- **Dev login** (localhost and non-production builds only) logs in as a configured email without Google.
+- **Dev login** (localhost and non-production builds only) logs in as a configured email without Google. The backend accepts it only in the `dev` or `local` profile.
 
 ## 12. Security Requirements
 
 Current:
 - No secrets in `VITE_*` (only public IDs: Google client ID, GA ID, contact info).
-- Production build fails if `VITE_GOOGLE_CLIENT_ID` is missing.
+- A production bundle built without `VITE_GOOGLE_CLIENT_ID` throws when it loads in the browser; the build itself still succeeds.
 - Private routes are served with `noindex` and `Cache-Control: no-store`; the SSR cache skips them.
 - SSR output escapes HTML (`escapeHtml`) and JSON-LD (`safeJson`).
 - The static file server blocks path traversal.
 
 **Open security items (found during baseline review — need approval to fix):**
-1. **CRITICAL (backend + frontend): login without proof.** `POST /api/auth/google` without `idToken` falls back to a legacy path (`AuthServiceImpl.googleLoginFromRequest`) that issues a JWT for **any email the caller sends**, including admin accounts, in every environment. The frontend's dev login depends on this path. Fix: remove the legacy branch in the backend (or allow it only in the `dev` profile), and point dev login at a dev-only backend mechanism.
+1. **Fixed 2026-12-29 (backend): login without proof.** `POST /api/auth/google` requires a verified `idToken`. Dev login sends only an email, so it needs a backend running the `dev` or `local` profile.
 2. `BlogPostPage` renders `post.content` with `dangerouslySetInnerHTML` **without sanitizing it**. Admin-only content today, but a stolen admin account (see #1) becomes stored XSS for all visitors. Fix: sanitize on save (backend) and/or render (frontend, e.g. DOMPurify; new dependency needs approval).
 3. JWT is kept in `localStorage`, so any XSS can steal it. Acceptable for now if #2 is fixed; consider HttpOnly cookies later.
 4. The default dev admin email in `src/config/index.ts` and `.env.example` is a real personal address. Use a placeholder.
@@ -209,9 +206,6 @@ Current:
 
 Known SEO gaps (need decision):
 - `/blog` and `/blogs` both return 200. Confirm they share one canonical, or 301 one to the other.
-- `public/sitemap.xml` and `public/robots.txt` are stale copies shadowed by the proxy. Remove them.
-- `scripts/prerender.mjs` (Puppeteer) is superseded by the SSR server. Remove it and the Puppeteer/serve-handler dependencies, or document why they stay.
-- `frontend/nginx.conf` is not used by the current Dockerfile. Confirm and remove.
 
 ## 19. Accessibility Requirements
 
@@ -245,13 +239,11 @@ WCAG 2.2 AA: semantic landmarks, one `h1` per page, labelled form controls, keyb
 | Date | Change | Status |
 |---|---|---|
 | 2026-11-11 | Baseline frontend spec and CLAUDE.md created from existing code | Awaiting approval |
+| 2026-12-29 | Cleanup only: removed unused React Query, API methods, CSS and config; unused locals now fail the build | Awaiting review |
 
 Recommended follow-ups (each needs separate approval, highest priority first):
-1. **CRITICAL:** close the unverified Google-login path (backend) and rework dev login (§12 #1).
-2. Sanitize blog HTML (§12 #2).
-3. Add `lint` and `npm test` to CI.
-4. Decide on React Query: adopt it for server data or remove the unused dependency.
-5. Remove stale `public/sitemap.xml`, `public/robots.txt`, `scripts/prerender.mjs`, the Puppeteer deps, and the unused `nginx.conf`.
-6. Resolve the `/blog` vs `/blogs` duplicate.
-7. Run the container as non-root and add a `HEALTHCHECK` on `/healthz`.
-8. Replace the personal email used as the dev-login default.
+1. Sanitize blog HTML (§12 #2).
+2. Add `lint` and `npm test` to CI.
+3. Resolve the `/blog` vs `/blogs` duplicate.
+4. Run the container as non-root and add a `HEALTHCHECK` on `/healthz`.
+5. Replace the personal email used as the dev-login default.

@@ -11,9 +11,11 @@ import com.kamyaabi.entity.Order;
 import com.kamyaabi.entity.OrderItem;
 import com.kamyaabi.entity.Payment;
 import com.kamyaabi.entity.Product;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -25,6 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.List;
 
+@Slf4j
 @Component
 public class InvoiceTemplateRenderer {
 
@@ -46,7 +49,6 @@ public class InvoiceTemplateRenderer {
 
     public String render(Order order, String invoiceNumber) {
         LocalDate invoiceDate = order.getCreatedAt() != null ? order.getCreatedAt().toLocalDate() : LocalDate.now();
-        LocalDate dueDate = invoiceDate;
         BigDecimal discount = amount(order.getDiscountAmount());
         BigDecimal total = amount(order.getTotalAmount());
         BigDecimal subtotal = order.getItems() == null ? total.add(discount) : order.getItems().stream()
@@ -101,7 +103,7 @@ public class InvoiceTemplateRenderer {
                 </head>
                 <body>
                 """
-                + header(invoiceNumber, invoiceDate, dueDate, order)
+                + header(invoiceNumber, invoiceDate, order)
                 + billTo(order)
                 + itemsTable(order.getItems())
                 + totals(subtotal, discount, total)
@@ -110,7 +112,7 @@ public class InvoiceTemplateRenderer {
                 + "</body></html>";
     }
 
-    private String header(String invoiceNumber, LocalDate invoiceDate, LocalDate dueDate, Order order) {
+    private String header(String invoiceNumber, LocalDate invoiceDate, Order order) {
         String logoHtml = getLogoHtml();
         return "<table style=\"width: 100%; border-collapse: collapse; border: 0; margin-bottom: 15px;\">"
                 + "<tr>"
@@ -149,7 +151,8 @@ public class InvoiceTemplateRenderer {
                 String base64 = Base64.getEncoder().encodeToString(bytes);
                 return "<img class=\"logo\" src=\"data:image/png;base64," + base64 + "\" alt=\"Logo\" />";
             }
-        } catch (Exception e) {
+        } catch (IOException e) {
+            log.warn("Could not read bundled invoice logo, using text placeholder: {}", e.getMessage());
         }
         return "<div class=\"logo-placeholder\">K</div>";
     }

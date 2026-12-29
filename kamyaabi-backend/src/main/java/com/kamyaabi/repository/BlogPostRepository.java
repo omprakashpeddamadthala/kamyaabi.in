@@ -24,9 +24,6 @@ public interface BlogPostRepository extends JpaRepository<BlogPost, Long> {
     @Query("SELECT p FROM BlogPost p LEFT JOIN FETCH p.categories LEFT JOIN FETCH p.tags LEFT JOIN FETCH p.author WHERE p.slug = :slug")
     Optional<BlogPost> findBySlugWithRelations(@Param("slug") String slug);
 
-    @Query("SELECT p FROM BlogPost p WHERE p.status = :status ORDER BY p.publishedAt DESC")
-    Page<BlogPost> findByStatus(@Param("status") BlogPostStatus status, Pageable pageable);
-
     @Query("SELECT p FROM BlogPost p WHERE p.status = 'PUBLISHED' ORDER BY p.publishedAt DESC")
     Page<BlogPost> findPublished(Pageable pageable);
 

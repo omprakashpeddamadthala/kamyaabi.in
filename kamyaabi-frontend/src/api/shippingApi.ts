@@ -13,18 +13,6 @@ export interface PincodeServiceability {
 }
 
 export const shippingApi = {
-  checkServiceability: (pincode: string, weight = 0.5) =>
-    axiosInstance.get<ApiResponse<PincodeServiceability>>(
-      '/api/shipping/serviceability',
-      { params: { pincode, weight } },
-    ),
-
-  getDeliveryEstimate: (pincode: string, productId: number) =>
-    axiosInstance.get<ApiResponse<PincodeServiceability>>(
-      '/api/delivery/estimate',
-      { params: { pincode, productId } },
-    ),
-
   getCachedEstimate: () =>
     axiosInstance.get<ApiResponse<PincodeServiceability>>('/api/delivery/cached-estimate'),
 };

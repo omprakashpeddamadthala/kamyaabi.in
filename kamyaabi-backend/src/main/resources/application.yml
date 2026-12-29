@@ -75,8 +75,6 @@ logging:
 # -----------------------------------------------------------------------------
 # Endpoints used in production are exposed here; access is gated in SecurityConfig
 # (ROLE_ADMIN for sensitive endpoints, anonymous only for /health and /info).
-# Use /actuator/loggers at runtime to adjust log levels without a redeploy —
-# see docs/LOGGING.md for the curl recipe.
 management:
   endpoints:
     web:

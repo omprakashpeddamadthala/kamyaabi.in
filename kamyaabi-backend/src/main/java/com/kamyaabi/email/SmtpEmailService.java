@@ -3,6 +3,7 @@ package com.kamyaabi.email;
 import com.kamyaabi.config.EmailProperties;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 
@@ -36,7 +37,7 @@ public class SmtpEmailService implements EmailService {
             helper.setText(htmlContent, true);
             for (EmailAttachment attachment : attachments) {
                 helper.addAttachment(attachment.filename(),
-                        new org.springframework.core.io.ByteArrayResource(attachment.content()),
+                        new ByteArrayResource(attachment.content()),
                         attachment.contentType());
             }
 

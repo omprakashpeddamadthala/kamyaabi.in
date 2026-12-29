@@ -3,7 +3,6 @@ import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { Provider } from 'react-redux';
 import { HelmetProvider } from 'react-helmet-async';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { store } from './store/store';
 import theme from './theme/theme';
@@ -17,17 +16,6 @@ import ApiErrorNotifier from './components/common/ApiErrorNotifier';
 import { ToastProvider } from './components/common/ToastProvider';
 import SiteHead from './components/common/SiteHead';
 import ScrollToTop from './components/common/ScrollToTop';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,
-      gcTime: 30 * 60 * 1000,
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
 
 let initialRouteRendered = false;
 
@@ -47,31 +35,29 @@ const InitialRouteMarker: React.FC = () => {
 const App: React.FC = () => {
   return (
     <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <HelmetProvider>
-          <ThemeProvider theme={theme}>
-            <CssBaseline />
-            <a href="#main-content" className="skip-to-content">Skip to content</a>
-            <SiteHead />
-            <GlobalLoadingBar />
-            <SessionManager />
-            <ApiErrorNotifier />
-            <ErrorBoundary>
-              <ToastProvider>
-                <BrowserRouter>
-                  <ScrollToTop />
-                  <Suspense fallback={<RouteFallback />}>
-                    <InitialRouteMarker />
-                    <FlyToCartProvider>
-                      <AppRoutes />
-                    </FlyToCartProvider>
-                  </Suspense>
-                </BrowserRouter>
-              </ToastProvider>
-            </ErrorBoundary>
-          </ThemeProvider>
-        </HelmetProvider>
-      </QueryClientProvider>
+      <HelmetProvider>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          <a href="#main-content" className="skip-to-content">Skip to content</a>
+          <SiteHead />
+          <GlobalLoadingBar />
+          <SessionManager />
+          <ApiErrorNotifier />
+          <ErrorBoundary>
+            <ToastProvider>
+              <BrowserRouter>
+                <ScrollToTop />
+                <Suspense fallback={<RouteFallback />}>
+                  <InitialRouteMarker />
+                  <FlyToCartProvider>
+                    <AppRoutes />
+                  </FlyToCartProvider>
+                </Suspense>
+              </BrowserRouter>
+            </ToastProvider>
+          </ErrorBoundary>
+        </ThemeProvider>
+      </HelmetProvider>
     </Provider>
   );
 };

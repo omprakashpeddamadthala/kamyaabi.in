@@ -4,6 +4,7 @@ import com.kamyaabi.dto.request.CategoryRequest;
 import com.kamyaabi.dto.request.OrderStatusRequest;
 import com.kamyaabi.dto.request.ProductRequest;
 import com.kamyaabi.dto.request.ProductStatusRequest;
+import com.kamyaabi.dto.request.SettingsUpdateRequest;
 import com.kamyaabi.dto.request.UpdateUserRoleRequest;
 import com.kamyaabi.dto.request.UpdateUserStatusRequest;
 import com.kamyaabi.dto.response.AdminUserResponse;
@@ -24,6 +25,7 @@ import com.kamyaabi.service.DashboardService;
 import com.kamyaabi.service.InvoiceService;
 import com.kamyaabi.service.OrderService;
 import com.kamyaabi.service.ProductService;
+import com.kamyaabi.service.SettingsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -39,6 +41,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -56,7 +59,7 @@ class AdminControllerTest {
     @Mock private DashboardService dashboardService;
     @Mock private AdminUserService adminUserService;
     @Mock private CurrentUser currentUser;
-    @Mock private com.kamyaabi.service.SettingsService settingsService;
+    @Mock private SettingsService settingsService;
     @Mock private InvoiceService invoiceService;
 
     @InjectMocks private AdminController adminController;
@@ -308,7 +311,7 @@ class AdminControllerTest {
 
     @Test
     void getSettings_shouldReturnAllSettings() {
-        when(settingsService.getAll()).thenReturn(java.util.Map.of(
+        when(settingsService.getAll()).thenReturn(Map.of(
                 "low_stock_threshold", "10",
                 "products_per_page", "8"));
 
@@ -319,11 +322,11 @@ class AdminControllerTest {
 
     @Test
     void updateSettings_shouldReturn200WithUpdatedMap() {
-        com.kamyaabi.dto.request.SettingsUpdateRequest request =
-                new com.kamyaabi.dto.request.SettingsUpdateRequest();
+        SettingsUpdateRequest request =
+                new SettingsUpdateRequest();
         request.put("low_stock_threshold", "15");
         when(settingsService.updateAll(eq(request.any())))
-                .thenReturn(java.util.Map.of("low_stock_threshold", "15"));
+                .thenReturn(Map.of("low_stock_threshold", "15"));
 
         ResponseEntity<?> response = adminController.updateSettings(request);
 

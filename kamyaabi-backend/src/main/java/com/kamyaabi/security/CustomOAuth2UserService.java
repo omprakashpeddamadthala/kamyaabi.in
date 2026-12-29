@@ -22,14 +22,14 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
         OAuth2User oauth2User = super.loadUser(userRequest);
-        
+
         Map<String, Object> attributes = oauth2User.getAttributes();
         String email = (String) attributes.get("email");
         String name = (String) attributes.get("name");
         String googleId = (String) attributes.get("sub");
-        
+
         log.info("Processing OAuth2 user: {}", email);
-        
+
         User user = userRepository.findByEmail(email)
                 .orElse(User.builder()
                         .email(email)
@@ -37,16 +37,16 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
                         .role(User.Role.USER)
                         .googleId(googleId)
                         .build());
-        
+
         if (user.getGoogleId() == null) {
             user.setGoogleId(googleId);
         }
         if (!user.getName().equals(name)) {
             user.setName(name);
         }
-        
+
         userRepository.save(user);
-        
+
         return oauth2User;
     }
 }

@@ -18,11 +18,14 @@ import com.kamyaabi.service.AuthService;
 import com.kamyaabi.service.DeliveryEstimateService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
@@ -30,11 +33,14 @@ import java.util.Map;
 @Transactional
 public class AuthServiceImpl implements AuthService {
 
+    private static final Profiles DEV_LOGIN_PROFILES = Profiles.of("(dev | local) & !prod");
+
     private final UserRepository userRepository;
     private final JwtTokenProvider jwtTokenProvider;
     private final UserMapper userMapper;
     private final DeliveryEstimateService deliveryEstimateService;
     private final UserDeliveryEstimateRepository estimateRepository;
+    private final Environment environment;
 
     @Value("${spring.security.oauth2.client.registration.google.client-id}")
     private String googleClientId;
@@ -48,14 +54,16 @@ public class AuthServiceImpl implements AuthService {
                            JwtTokenProvider jwtTokenProvider,
                            UserMapper userMapper,
                            DeliveryEstimateService deliveryEstimateService,
-                           UserDeliveryEstimateRepository estimateRepository) {
+                           UserDeliveryEstimateRepository estimateRepository,
+                           Environment environment) {
         this.userRepository = userRepository;
         this.jwtTokenProvider = jwtTokenProvider;
         this.userMapper = userMapper;
         this.deliveryEstimateService = deliveryEstimateService;
         this.estimateRepository = estimateRepository;
+        this.environment = environment;
     }
-    
+
     private GoogleIdTokenVerifier getVerifier() {
         if (cachedVerifier == null) {
             synchronized (this) {
@@ -64,7 +72,7 @@ public class AuthServiceImpl implements AuthService {
                             HTTP_TRANSPORT, JSON_FACTORY)
                             .setAudience(Collections.singletonList(googleClientId))
                             .build();
-                    log.info("Initialized Google ID token verifier with client ID: {}...{}", 
+                    log.info("Initialized Google ID token verifier with client ID: {}...{}",
                             googleClientId.substring(0, Math.min(8, googleClientId.length())),
                             googleClientId.length() > 8 ? googleClientId.substring(googleClientId.length() - 4) : "");
                 }
@@ -79,46 +87,54 @@ public class AuthServiceImpl implements AuthService {
         if (idToken != null && !idToken.trim().isEmpty()) {
             return googleLogin(idToken);
         }
-        log.warn("Using legacy Google login format (no idToken key). Clients should migrate to ID-token verification.");
+        if (!environment.acceptsProfiles(DEV_LOGIN_PROFILES)) {
+            log.warn("Rejected Google login without an ID token");
+            throw new UnauthorizedException("Google ID token is required");
+        }
+        log.warn("Development login without Google verification");
         return processGoogleUser(request);
     }
 
     @Override
     public AuthResponse googleLogin(String idToken) {
         log.info("Processing Google login with ID token verification");
-        
+
         int maxRetries = 2;
         Exception lastException = null;
-        
+
         for (int attempt = 0; attempt <= maxRetries; attempt++) {
             try {
                 if (attempt > 0) {
                     log.info("Retrying Google ID token verification, attempt {}", attempt + 1);
                     Thread.sleep(500L * attempt);
                 }
-                
+
                 GoogleIdToken googleIdToken = getVerifier().verify(idToken);
                 if (googleIdToken == null) {
                     log.error("Invalid Google ID token (null result from verifier)");
                     throw new UnauthorizedException("Invalid Google ID token");
                 }
-                
+
                 GoogleIdToken.Payload payload = googleIdToken.getPayload();
-                
+                if (!Boolean.TRUE.equals(payload.getEmailVerified())) {
+                    log.warn("Rejected Google login with an unverified email");
+                    throw new UnauthorizedException("Google account email is not verified");
+                }
+
                 String email = payload.getEmail();
                 Object nameObj = payload.get("name");
                 Object pictureObj = payload.get("picture");
                 String sub = payload.getSubject();
-                
-                java.util.HashMap<String, Object> userInfo = new java.util.HashMap<>();
+
+                HashMap<String, Object> userInfo = new HashMap<>();
                 userInfo.put("email", email);
                 userInfo.put("name", nameObj != null ? nameObj : email);
                 userInfo.put("picture", pictureObj != null ? pictureObj : "");
                 userInfo.put("sub", sub);
-                
+
                 log.info("Successfully verified Google ID token for user: {}", email);
                 return processGoogleUser(userInfo);
-                
+
             } catch (UnauthorizedException e) {
                 throw e;
             } catch (InterruptedException e) {
@@ -130,9 +146,9 @@ public class AuthServiceImpl implements AuthService {
                 cachedVerifier = null;
             }
         }
-        
+
         log.error("Failed to verify Google ID token after {} attempts", maxRetries + 1, lastException);
-        throw new UnauthorizedException("Failed to verify Google ID token: " + 
+        throw new UnauthorizedException("Failed to verify Google ID token: " +
                 (lastException != null ? lastException.getMessage() : "unknown error"));
     }
 

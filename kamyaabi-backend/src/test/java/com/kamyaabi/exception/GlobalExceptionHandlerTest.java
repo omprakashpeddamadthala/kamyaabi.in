@@ -2,6 +2,7 @@ package com.kamyaabi.exception;
 
 import com.kamyaabi.config.CorrelationIdFilter;
 import com.kamyaabi.dto.response.ApiErrorResponse;
+import com.kamyaabi.email.ErrorAlertService;
 import org.apache.catalina.connector.ClientAbortException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,8 +31,8 @@ class GlobalExceptionHandlerTest {
     private MockHttpServletRequest request;
 
     @SuppressWarnings("unchecked")
-    private static ObjectProvider<com.kamyaabi.email.ErrorAlertService> emptyProvider() {
-        ObjectProvider<com.kamyaabi.email.ErrorAlertService> provider = mock(ObjectProvider.class);
+    private static ObjectProvider<ErrorAlertService> emptyProvider() {
+        ObjectProvider<ErrorAlertService> provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(null);
         return provider;
     }

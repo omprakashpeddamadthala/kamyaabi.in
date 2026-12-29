@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Kamyaabi system architecture",
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/omprakashpeddamadthala/kamyaabi.in",
+      "revision": "7f3325cdd69ae1d169b560bb9a56ced6df08d928"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "frontend",
+      "icon": "globe",
+      "label": "React SPA",
+      "sublabel": "Shopper and admin browser",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        {
+          "path": "kamyaabi-frontend/src/App.tsx"
+        }
+      ]
+    },
+    {
+      "id": "nginx",
+      "type": "backend",
+      "icon": "gateway",
+      "label": "Host Nginx",
+      "sublabel": "TLS and routing",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        {
+          "path": "nginx/vm/kamyaabi.conf",
+          "line": 41,
+          "end_line": 165
+        }
+      ]
+    },
+    {
+      "id": "ssr",
+      "type": "frontend",
+      "icon": "server",
+      "label": "SSR server",
+      "sublabel": "Node container :3000",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "kamyaabi-frontend/server/index.mjs"
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "icon": "backend",
+      "label": "Spring Boot API",
+      "sublabel": "Java 21 container :8080",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/KamyaabiApplication.java"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "icon": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Flyway migrations",
+      "row": 1,
+      "col": 3,
+      "sources": [
+        {
+          "path": "kamyaabi-backend/src/main/resources/application-prod.yml",
+          "line": 4,
+          "end_line": 10
+        }
+      ]
+    },
+    {
+      "id": "cloudinary",
+      "type": "cloud",
+      "icon": "cloud",
+      "label": "Cloudinary",
+      "sublabel": "Image hosting",
+      "row": 0,
+      "col": 3,
+      "sources": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/impl/CloudinaryServiceImpl.java",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "type": "security",
+      "icon": "key",
+      "label": "Google Sign-In",
+      "sublabel": "ID token issuer",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/impl/AuthServiceImpl.java"
+        }
+      ]
+    },
+    {
+      "id": "razorpay",
+      "type": "external",
+      "icon": "lock",
+      "label": "Razorpay",
+      "sublabel": "Prepaid payments",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/impl/PaymentServiceImpl.java",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "id": "shiprocket",
+      "type": "external",
+      "icon": "flag",
+      "label": "Shiprocket",
+      "sublabel": "Shipping and tracking",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/shiprocket/ShiprocketApiClient.java"
+        }
+      ]
+    },
+    {
+      "id": "messaging",
+      "type": "external",
+      "icon": "mail",
+      "label": "Messaging",
+      "sublabel": "SendGrid / SMTP, ChatMitra",
+      "row": 2,
+      "col": 3,
+      "sources": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/email/EmailServiceFactory.java"
+        },
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/impl/whatsapp/ChatMitraServiceImpl.java"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "vm",
+      "kind": "region",
+      "label": "Production VM",
+      "wraps": [
+        "nginx",
+        "ssr",
+        "api"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "browser",
+      "to": "nginx",
+      "label": "HTTPS",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "nginx/vm/kamyaabi.conf",
+          "line": 41,
+          "end_line": 46
+        }
+      ]
+    },
+    {
+      "from": "nginx",
+      "to": "ssr",
+      "label": "Pages",
+      "citations": [
+        {
+          "path": "nginx/vm/kamyaabi.conf",
+          "line": 158,
+          "end_line": 160
+        }
+      ]
+    },
+    {
+      "from": "nginx",
+      "to": "api",
+      "label": "/api",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "nginx/vm/kamyaabi.conf",
+          "line": 82,
+          "end_line": 84
+        }
+      ]
+    },
+    {
+      "from": "ssr",
+      "to": "api",
+      "label": "Page data",
+      "citations": [
+        {
+          "path": "kamyaabi-frontend/server/index.mjs",
+          "line": 123
+        }
+      ]
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "label": "JPA",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "kamyaabi-backend/src/main/resources/application-prod.yml",
+          "line": 4,
+          "end_line": 10
+        }
+      ]
+    },
+    {
+      "from": "api",
+      "to": "cloudinary",
+      "label": "Uploads",
+      "citations": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/impl/CloudinaryServiceImpl.java",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "from": "browser",
+      "to": "google",
+      "label": "Sign in",
+      "variant": "security",
+      "citations": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/impl/AuthServiceImpl.java",
+          "line": 101
+        }
+      ]
+    },
+    {
+      "from": "browser",
+      "to": "razorpay",
+      "label": "Checkout",
+      "citations": [
+        {
+          "path": "kamyaabi-frontend/src/hooks/usePlaceOrder.ts",
+          "line": 104,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "from": "api",
+      "to": "razorpay",
+      "label": "Create order",
+      "citations": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/service/impl/PaymentServiceImpl.java",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "from": "api",
+      "to": "shiprocket",
+      "label": "Shipments",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/event/ShiprocketEventListener.java"
+        }
+      ]
+    },
+    {
+      "from": "api",
+      "to": "messaging",
+      "label": "Email, OTP",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "kamyaabi-backend/src/main/java/com/kamyaabi/email/EmailServiceFactory.java"
+        }
+      ]
+    }
+  ]
+}

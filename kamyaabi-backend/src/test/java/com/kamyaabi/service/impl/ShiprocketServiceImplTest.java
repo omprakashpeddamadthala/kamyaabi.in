@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.*;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
@@ -354,7 +355,7 @@ class ShiprocketServiceImplTest {
                 contains("/orders/create/adhoc"),
                 any(HttpEntity.class),
                 any(Class.class)))
-                .thenThrow(org.springframework.web.client.HttpClientErrorException.create(
+                .thenThrow(HttpClientErrorException.create(
                         HttpStatus.UNAUTHORIZED, "Unauthorized",
                         new HttpHeaders(), new byte[0], null))
                 .thenReturn(ResponseEntity.ok(createResponse));
@@ -401,7 +402,7 @@ class ShiprocketServiceImplTest {
                 contains("/orders/create/adhoc"),
                 any(HttpEntity.class),
                 any(Class.class)))
-                .thenThrow(org.springframework.web.client.HttpClientErrorException.create(
+                .thenThrow(HttpClientErrorException.create(
                         HttpStatus.UNAUTHORIZED, "Unauthorized",
                         new HttpHeaders(), new byte[0], null));
 

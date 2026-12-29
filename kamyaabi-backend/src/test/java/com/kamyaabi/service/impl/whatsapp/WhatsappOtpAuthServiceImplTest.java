@@ -4,6 +4,7 @@ import com.kamyaabi.dto.response.AuthResponse;
 import com.kamyaabi.dto.response.UserResponse;
 import com.kamyaabi.entity.User;
 import com.kamyaabi.entity.WhatsappOtpVerification;
+import com.kamyaabi.mapper.UserMapper;
 import com.kamyaabi.repository.UserRepository;
 import com.kamyaabi.repository.WhatsappOtpVerificationRepository;
 import com.kamyaabi.security.JwtTokenProvider;
@@ -12,6 +13,7 @@ import com.kamyaabi.service.whatsapp.ChatMitraService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -40,7 +42,7 @@ class WhatsappOtpAuthServiceImplTest {
     @Mock private SettingsService settingsService;
     @Mock private ChatMitraService chatMitraService;
     @Mock private JwtTokenProvider jwtTokenProvider;
-    @Mock private com.kamyaabi.mapper.UserMapper userMapper;
+    @Mock private UserMapper userMapper;
 
     @InjectMocks private WhatsappOtpAuthServiceImpl service;
 
@@ -73,7 +75,7 @@ class WhatsappOtpAuthServiceImplTest {
 
         var response = service.requestOtp("+919876543210", "127.0.0.1");
 
-        verify(chatMitraService).sendOtp(org.mockito.ArgumentMatchers.eq("919876543210"), otpCaptor.capture());
+        verify(chatMitraService).sendOtp(ArgumentMatchers.eq("919876543210"), otpCaptor.capture());
         assertThat(otpCaptor.getValue()).matches("\\d{6}");
         assertThat(response.resendAfterSeconds()).isEqualTo(30);
         assertThat(response.expiresInSeconds()).isEqualTo(300);
@@ -112,7 +114,7 @@ class WhatsappOtpAuthServiceImplTest {
         verification.setPurpose(WhatsappOtpVerification.Purpose.LOGIN);
         verification.setExpiresAt(LocalDateTime.now().plusMinutes(5));
         when(otpRepository.findTopByPhoneNumberAndRevokedAtIsNullAndVerifiedFalseAndExpiresAtAfterOrderByCreatedAtDesc(
-                org.mockito.ArgumentMatchers.eq("919876543210"), any(LocalDateTime.class)))
+                ArgumentMatchers.eq("919876543210"), any(LocalDateTime.class)))
                 .thenReturn(Optional.of(verification));
         when(otpRepository.save(any(WhatsappOtpVerification.class))).thenAnswer(inv -> inv.getArgument(0));
 

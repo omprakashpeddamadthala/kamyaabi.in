@@ -1,9 +1,13 @@
 package com.kamyaabi.service.impl;
 
+import com.kamyaabi.dto.response.SettingMetadataResponse;
 import com.kamyaabi.entity.Setting;
 import com.kamyaabi.exception.BadRequestException;
 import com.kamyaabi.repository.SettingRepository;
+import com.kamyaabi.service.SettingDataType;
+import com.kamyaabi.service.SettingsCatalog;
 import com.kamyaabi.service.SettingsService;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -108,8 +112,8 @@ class SettingsServiceImplTest {
 
         var metadata = settingsService.getAllMetadata();
 
-        assertThat(metadata).hasSize(com.kamyaabi.service.SettingsCatalog.DEFINITIONS.size());
-        assertThat(metadata).extracting(com.kamyaabi.dto.response.SettingMetadataResponse::key)
+        assertThat(metadata).hasSize(SettingsCatalog.DEFINITIONS.size());
+        assertThat(metadata).extracting(SettingMetadataResponse::key)
                 .contains(
                         SettingsService.LOW_STOCK_THRESHOLD,
                         SettingsService.CHATMITRA_API_TOKEN,
@@ -119,7 +123,7 @@ class SettingsServiceImplTest {
                 .filter(m -> m.key().equals(SettingsService.LOW_STOCK_THRESHOLD))
                 .findFirst()
                 .orElseThrow();
-        assertThat(lowStock.dataType()).isEqualTo(com.kamyaabi.service.SettingDataType.NUMBER);
+        assertThat(lowStock.dataType()).isEqualTo(SettingDataType.NUMBER);
         assertThat(lowStock.value()).isEqualTo("10");
         assertThat(lowStock.defaultValue()).isEqualTo("10");
         assertThat(lowStock.min()).isEqualTo(1);
@@ -128,7 +132,7 @@ class SettingsServiceImplTest {
                 .filter(m -> m.key().equals(SettingsService.CHATMITRA_API_TOKEN))
                 .findFirst()
                 .orElseThrow();
-        assertThat(token.dataType()).isEqualTo(com.kamyaabi.service.SettingDataType.SECRET);
+        assertThat(token.dataType()).isEqualTo(SettingDataType.SECRET);
     }
 
     @Test
@@ -147,9 +151,9 @@ class SettingsServiceImplTest {
         assertThat(captor.getAllValues())
                 .extracting(Setting::getKey, Setting::getValue)
                 .containsExactlyInAnyOrder(
-                        org.assertj.core.groups.Tuple.tuple(SettingsService.LOW_STOCK_THRESHOLD, "20"),
-                        org.assertj.core.groups.Tuple.tuple(SettingsService.PRODUCTS_PER_PAGE, "16"),
-                        org.assertj.core.groups.Tuple.tuple(SettingsService.SHOW_BOUGHT_RECENTLY_BADGE, "TRUE"));
+                        Tuple.tuple(SettingsService.LOW_STOCK_THRESHOLD, "20"),
+                        Tuple.tuple(SettingsService.PRODUCTS_PER_PAGE, "16"),
+                        Tuple.tuple(SettingsService.SHOW_BOUGHT_RECENTLY_BADGE, "TRUE"));
         assertThat(result).containsKey(SettingsService.LOW_STOCK_THRESHOLD);
     }
 
