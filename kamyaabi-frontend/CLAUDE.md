@@ -118,7 +118,7 @@ After updating the specification:
 ## Rule 3: Look Before You Create
 
 - Search for an existing component, hook, util, or API function before creating a new one.
-- Reuse `src/components/ui` and MUI theme tokens instead of new one-off styles.
+- Reuse `src/components/common` and MUI theme tokens instead of new one-off styles.
 - Do not add npm dependencies without approval.
 - Do not create new top-level folders without asking.
 - Follow existing naming and file conventions.
@@ -160,7 +160,7 @@ Use the stack below unless `project_specs.md` says otherwise.
 - **Routing:** React Router 6 (lazy-loaded pages).
 - **UI kit:** MUI 5 + Emotion, project theme in `src/theme/theme.ts`, tokens in `src/styles/tokens.css`.
 - **Global state:** Redux Toolkit (`auth`, `cart`, `products`, `orders`, `wishlist`).
-- **Server data:** Axios API modules in `src/api`; React Query is installed. Pick one approach per feature and do not mix both for the same data.
+- **Server data:** Axios API modules in `src/api`.
 - **Head/SEO:** `react-helmet-async` (client) + Node SSR server (`server/render.mjs`) for crawlers.
 - **Rich text:** Tiptap (admin blog editor).
 - **Charts:** Recharts (admin analytics).
@@ -179,7 +179,6 @@ Do not add libraries that duplicate what is already installed (no second UI kit,
 kamyaabi-frontend/
 ├── index.html
 ├── public/                 # static files (favicons, PWA icons, verification files)
-├── scripts/prerender.mjs   # legacy Puppeteer prerender (not used by Docker build)
 ├── server/                 # Node SSR/static server used in production
 │   ├── index.mjs           # routing, static files, caching, sitemap/robots proxy
 │   ├── render.mjs          # HTML + meta + JSON-LD rendering for public pages
@@ -187,7 +186,6 @@ kamyaabi-frontend/
 └── src/
     ├── api/                # one module per backend resource + axiosInstance
     ├── components/
-    │   ├── ui/             # generic design-system primitives
     │   ├── common/         # shared app components (Seo, SiteHead, ErrorBoundary…)
     │   ├── layout/         # Navbar, Footer, Layout
     │   ├── product/        # product detail building blocks
@@ -253,7 +251,7 @@ Comments explain *why*, not *what*.
 
 - Redux Toolkit for cross-page client state: auth session, cart, wishlist, order flow.
 - Server data that is only used by one page stays local to that page/hook.
-- Use `createAsyncThunk` or React Query consistently per feature.
+- Use `createAsyncThunk` for async slice logic.
 - Never store derived data in Redux.
 - Persist to `localStorage` only what is required (session token, user summary, token expiry).
 
