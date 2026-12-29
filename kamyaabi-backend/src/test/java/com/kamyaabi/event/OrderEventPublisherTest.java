@@ -5,8 +5,10 @@ import com.kamyaabi.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -55,7 +57,7 @@ class OrderEventPublisherTest {
             orderEventPublisher.publishOrderEvent(order, eventType);
         }
 
-        verify(eventPublisher, org.mockito.Mockito.times(OrderEventType.values().length))
-                .publishEvent(org.mockito.ArgumentMatchers.any(OrderEvent.class));
+        verify(eventPublisher, Mockito.times(OrderEventType.values().length))
+                .publishEvent(ArgumentMatchers.any(OrderEvent.class));
     }
 }

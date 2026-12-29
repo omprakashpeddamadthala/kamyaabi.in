@@ -2,9 +2,13 @@ package com.kamyaabi.email;
 
 import com.kamyaabi.config.EmailProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Slf4j
 @Component
@@ -35,7 +39,7 @@ public class EmailServiceFactory {
     }
 
     static class NoOpEmailService implements EmailService {
-        private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(NoOpEmailService.class);
+        private static final Logger log = LoggerFactory.getLogger(NoOpEmailService.class);
 
         @Override
         public void sendEmail(String to, String subject, String htmlContent) {
@@ -43,7 +47,7 @@ public class EmailServiceFactory {
         }
 
         @Override
-        public void sendEmail(String to, String subject, String htmlContent, java.util.List<EmailAttachment> attachments) {
+        public void sendEmail(String to, String subject, String htmlContent, List<EmailAttachment> attachments) {
             log.info("Email notification (no provider configured) - To: {}, Subject: {}, Attachments: {}",
                     to, subject, attachments.size());
         }

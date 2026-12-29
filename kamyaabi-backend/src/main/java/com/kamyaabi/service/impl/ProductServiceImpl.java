@@ -38,6 +38,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 @Slf4j
@@ -265,8 +266,8 @@ public class ProductServiceImpl implements ProductService {
         String previousUnit = product.getUnit();
         productMapper.updateEntity(product, request, category);
         boolean nameChanged = previousName != null && !previousName.equals(request.name());
-        boolean weightChanged = !java.util.Objects.equals(previousWeight, request.weight());
-        boolean unitChanged = !java.util.Objects.equals(previousUnit, request.unit());
+        boolean weightChanged = !Objects.equals(previousWeight, request.weight());
+        boolean unitChanged = !Objects.equals(previousUnit, request.unit());
         if (product.getSlug() == null || product.getSlug().isBlank()
                 || nameChanged || weightChanged || unitChanged) {
             product.setSlug(resolveSlug(null, slugBase(request.name(), request.weight(), request.unit()), product.getId()));

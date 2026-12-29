@@ -25,10 +25,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findTop8ByActiveTrueOrderByCreatedAtDesc();
 
-    @Query("SELECT p FROM Product p WHERE p.active = true AND p.discountPrice IS NOT NULL " +
-           "AND p.discountPrice < p.price ORDER BY p.createdAt DESC")
-    List<Product> findDiscountedProducts();
-
     @Query("SELECT p FROM Product p WHERE " +
            "(:keyword = '' OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
@@ -40,9 +36,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
                               Pageable pageable);
 
     long countByActiveTrueAndStockLessThan(int threshold);
-
-    @Query("SELECT DISTINCT p FROM Product p JOIN p.tags t WHERE p.active = true AND t.slug = :tagSlug")
-    Page<Product> findByTagSlug(@Param("tagSlug") String tagSlug, Pageable pageable);
 
     @Query(value = """
             SELECT p.* FROM products p

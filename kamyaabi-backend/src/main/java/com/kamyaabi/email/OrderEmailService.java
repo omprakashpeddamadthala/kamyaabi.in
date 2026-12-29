@@ -88,7 +88,7 @@ public class OrderEmailService {
     }
 
     private void sendAdminEmails(Order order, OrderEventType eventType) {
-        java.util.List<String> adminEmails = adminEmailResolver.getAdminEmails();
+        List<String> adminEmails = adminEmailResolver.getAdminEmails();
         if (adminEmails.isEmpty()) {
             log.warn("No active admin users found in database — skipping admin notification "
                     + "for event: {} order: {}", eventType, order.getId());

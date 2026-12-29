@@ -30,6 +30,7 @@ import {
 import { blogApi } from '../api/blogApi';
 import { BlogPost } from '../types';
 import { parseApiError } from '../utils/apiError';
+import { logger } from '../utils/logger';
 import { config } from '../config';
 import Seo from '../components/common/Seo';
 
@@ -64,7 +65,7 @@ const BlogListPage: React.FC = () => {
       setTotalPages(data.totalPages);
     } catch (err) {
       const parsed = parseApiError(err, 'Failed to load blog posts');
-      console.error(parsed.message);
+      logger.error(parsed.message);
     } finally {
       setLoading(false);
     }

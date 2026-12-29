@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import path from 'path';
 
 export default defineConfig({
   plugins: [
@@ -74,11 +73,6 @@ export default defineConfig({
       },
     }),
   ],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
   build: {
     target: 'es2020',
     cssCodeSplit: true,
@@ -94,7 +88,6 @@ export default defineConfig({
           if (id.includes('@reduxjs') || id.includes('react-redux') || id.includes('redux')) return 'redux';
           if (id.includes('recharts') || id.includes('d3-')) return 'charts';
           if (id.includes('axios')) return 'axios';
-          if (id.includes('date-fns')) return 'date-fns';
           return 'vendor';
         },
       },

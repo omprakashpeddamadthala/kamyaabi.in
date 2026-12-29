@@ -8,15 +8,18 @@ import com.kamyaabi.service.BlogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -30,7 +33,7 @@ public class BlogController {
     private final String publicSiteUrl;
 
     public BlogController(BlogService blogService,
-                          @org.springframework.beans.factory.annotation.Value("${app.frontend-url:https://kamyaabi.in}") String publicSiteUrl) {
+                          @Value("${app.frontend-url:https://kamyaabi.in}") String publicSiteUrl) {
         this.blogService = blogService;
         this.publicSiteUrl = publicSiteUrl == null ? "https://kamyaabi.in"
                 : publicSiteUrl.trim().replaceAll("/+$", "");
@@ -49,9 +52,9 @@ public class BlogController {
             @RequestParam(defaultValue = "createdAt,desc") String sort) {
         String[] sortParts = sort.split(",");
         String sortField = sortParts[0];
-        org.springframework.data.domain.Sort sortOrder = sortParts.length > 1 && "asc".equalsIgnoreCase(sortParts[1])
-                ? org.springframework.data.domain.Sort.by(sortField).ascending()
-                : org.springframework.data.domain.Sort.by(sortField).descending();
+        Sort sortOrder = sortParts.length > 1 && "asc".equalsIgnoreCase(sortParts[1])
+                ? Sort.by(sortField).ascending()
+                : Sort.by(sortField).descending();
         Pageable pageable = PageRequest.of(page, size, sortOrder);
         Page<BlogPostResponse> posts;
         if (search != null && !search.isBlank()) {
@@ -177,7 +180,7 @@ public class BlogController {
                 sb.append("      <author>").append(escapeXml(post.authorName())).append("</author>\n");
             }
             if (post.publishedAt() != null) {
-                sb.append("      <pubDate>").append(post.publishedAt().atOffset(java.time.ZoneOffset.ofHoursMinutes(5, 30)).format(rfc822)).append("</pubDate>\n");
+                sb.append("      <pubDate>").append(post.publishedAt().atOffset(ZoneOffset.ofHoursMinutes(5, 30)).format(rfc822)).append("</pubDate>\n");
             }
             sb.append("    </item>\n");
         }

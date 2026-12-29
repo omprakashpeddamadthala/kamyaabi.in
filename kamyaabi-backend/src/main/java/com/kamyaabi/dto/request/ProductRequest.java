@@ -8,6 +8,7 @@ import lombok.Builder;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Builder
 public record ProductRequest(
@@ -45,7 +46,7 @@ public record ProductRequest(
 
         Boolean active,
 
-        java.util.Set<Long> tagIds,
+        Set<Long> tagIds,
 
         String seoTitle,
 

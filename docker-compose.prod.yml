@@ -1,6 +1,6 @@
 # Production Docker Compose — frontend + backend only
 # SSL termination is handled by Nginx installed on the host VM (not in Docker).
-# See DEPLOYMENT.md and nginx/vm/kamyaabi.conf for the VM-level Nginx setup.
+# See docs/DEPLOYMENT.md and nginx/vm/kamyaabi.conf for the VM-level Nginx setup.
 
 services:
   backend:

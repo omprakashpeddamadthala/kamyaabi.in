@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -47,7 +48,7 @@ class ProductControllerTest {
     @BeforeEach
     void setUp() {
         @SuppressWarnings("unchecked")
-        ObjectProvider<ErrorAlertService> errorAlertProvider = org.mockito.Mockito.mock(ObjectProvider.class);
+        ObjectProvider<ErrorAlertService> errorAlertProvider = Mockito.mock(ObjectProvider.class);
         mockMvc = MockMvcBuilders.standaloneSetup(productController)
                 .setControllerAdvice(new GlobalExceptionHandler(errorAlertProvider))
                 .build();

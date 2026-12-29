@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.event.TransactionPhase;
 
+import java.util.Set;
+
 @Slf4j
 @Component
 public class ShiprocketEventListener {
@@ -18,7 +20,7 @@ public class ShiprocketEventListener {
         this.shiprocketService = shiprocketService;
     }
 
-    private static final java.util.Set<OrderEventType> SYNC_TRIGGERS = java.util.Set.of(
+    private static final Set<OrderEventType> SYNC_TRIGGERS = Set.of(
             OrderEventType.PAYMENT_SUCCESS,
             OrderEventType.COD_ORDER_PLACED,
             OrderEventType.ORDER_CONFIRMED);

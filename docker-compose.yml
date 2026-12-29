@@ -1,6 +1,6 @@
 # Local Development Docker Compose — builds from source
 # SSL termination is handled by Nginx on the host VM (not in Docker).
-# See DEPLOYMENT.md and nginx/vm/kamyaabi.conf for the VM-level Nginx setup.
+# See docs/DEPLOYMENT.md and nginx/vm/kamyaabi.conf for the VM-level Nginx setup.
 
 services:
   backend:

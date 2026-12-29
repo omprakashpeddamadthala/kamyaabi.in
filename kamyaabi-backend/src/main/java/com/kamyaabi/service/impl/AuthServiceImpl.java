@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
@@ -55,7 +56,7 @@ public class AuthServiceImpl implements AuthService {
         this.deliveryEstimateService = deliveryEstimateService;
         this.estimateRepository = estimateRepository;
     }
-    
+
     private GoogleIdTokenVerifier getVerifier() {
         if (cachedVerifier == null) {
             synchronized (this) {
@@ -64,7 +65,7 @@ public class AuthServiceImpl implements AuthService {
                             HTTP_TRANSPORT, JSON_FACTORY)
                             .setAudience(Collections.singletonList(googleClientId))
                             .build();
-                    log.info("Initialized Google ID token verifier with client ID: {}...{}", 
+                    log.info("Initialized Google ID token verifier with client ID: {}...{}",
                             googleClientId.substring(0, Math.min(8, googleClientId.length())),
                             googleClientId.length() > 8 ? googleClientId.substring(googleClientId.length() - 4) : "");
                 }
@@ -86,39 +87,39 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponse googleLogin(String idToken) {
         log.info("Processing Google login with ID token verification");
-        
+
         int maxRetries = 2;
         Exception lastException = null;
-        
+
         for (int attempt = 0; attempt <= maxRetries; attempt++) {
             try {
                 if (attempt > 0) {
                     log.info("Retrying Google ID token verification, attempt {}", attempt + 1);
                     Thread.sleep(500L * attempt);
                 }
-                
+
                 GoogleIdToken googleIdToken = getVerifier().verify(idToken);
                 if (googleIdToken == null) {
                     log.error("Invalid Google ID token (null result from verifier)");
                     throw new UnauthorizedException("Invalid Google ID token");
                 }
-                
+
                 GoogleIdToken.Payload payload = googleIdToken.getPayload();
-                
+
                 String email = payload.getEmail();
                 Object nameObj = payload.get("name");
                 Object pictureObj = payload.get("picture");
                 String sub = payload.getSubject();
-                
-                java.util.HashMap<String, Object> userInfo = new java.util.HashMap<>();
+
+                HashMap<String, Object> userInfo = new HashMap<>();
                 userInfo.put("email", email);
                 userInfo.put("name", nameObj != null ? nameObj : email);
                 userInfo.put("picture", pictureObj != null ? pictureObj : "");
                 userInfo.put("sub", sub);
-                
+
                 log.info("Successfully verified Google ID token for user: {}", email);
                 return processGoogleUser(userInfo);
-                
+
             } catch (UnauthorizedException e) {
                 throw e;
             } catch (InterruptedException e) {
@@ -130,9 +131,9 @@ public class AuthServiceImpl implements AuthService {
                 cachedVerifier = null;
             }
         }
-        
+
         log.error("Failed to verify Google ID token after {} attempts", maxRetries + 1, lastException);
-        throw new UnauthorizedException("Failed to verify Google ID token: " + 
+        throw new UnauthorizedException("Failed to verify Google ID token: " +
                 (lastException != null ? lastException.getMessage() : "unknown error"));
     }
 

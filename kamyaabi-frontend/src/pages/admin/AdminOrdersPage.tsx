@@ -42,6 +42,7 @@ import {
 import { adminApi } from '../../api/adminApi';
 import { Order } from '../../types';
 import { parseApiError } from '../../utils/apiError';
+import { logger } from '../../utils/logger';
 import { triggerBlobDownload } from '../../utils/download';
 import { useToast } from '../../components/common/useToast';
 import TableSkeleton from '../../components/common/TableSkeleton';
@@ -203,7 +204,7 @@ const AdminOrdersPage: React.FC = () => {
         `Import complete: ${result.updatedOrders} orders updated, ${result.skippedRows} skipped.`,
       );
       if (result.errors?.length) {
-        console.warn('Import warnings:', result.errors);
+        logger.warn('Import warnings', { errors: result.errors });
       }
       loadOrders();
     } catch (err) {

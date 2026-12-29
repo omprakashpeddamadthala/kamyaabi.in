@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -224,7 +225,7 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<OrderResponse> getOrdersByStatuses(java.util.List<Order.OrderStatus> statuses, Pageable pageable) {
+    public Page<OrderResponse> getOrdersByStatuses(List<Order.OrderStatus> statuses, Pageable pageable) {
         log.debug("Fetching orders with statuses: {}", statuses);
         return orderRepository.findByStatusInOrderByCreatedAtDesc(statuses, pageable)
                 .map(orderMapper::toResponse);
@@ -301,7 +302,7 @@ public class OrderServiceImpl implements OrderService {
             BigDecimal value = new BigDecimal(weight.trim());
             if (unit != null && unit.trim().toLowerCase().startsWith("g")
                     && !unit.trim().toLowerCase().startsWith("kg")) {
-                return value.divide(BigDecimal.valueOf(1000), 3, java.math.RoundingMode.HALF_UP);
+                return value.divide(BigDecimal.valueOf(1000), 3, RoundingMode.HALF_UP);
             }
             return value;
         } catch (NumberFormatException e) {

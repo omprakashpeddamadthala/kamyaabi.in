@@ -76,7 +76,7 @@ class AuthServiceImplTest {
                 .hasMessageContaining("Failed to verify Google ID token");
     }
 
-    @Test 
+    @Test
     void googleLogin_invalidToken_shouldThrowUnauthorizedException() {
         assertThatThrownBy(() -> authService.googleLogin("invalid-token"))
                 .isInstanceOf(UnauthorizedException.class)

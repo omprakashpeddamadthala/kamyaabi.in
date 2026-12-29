@@ -45,7 +45,7 @@ class KamyaabiApplicationTests {
         }
         Order order = orderOpt.get();
         System.out.println("Order ID: " + order.getId() + " (User ID: " + order.getUser().getId() + ")");
-        
+
         when(currentUser.getUserId()).thenReturn(order.getUser().getId());
         when(currentUser.getUser()).thenReturn(order.getUser());
 
@@ -56,7 +56,7 @@ class KamyaabiApplicationTests {
         System.out.println("Response Status: " + result.getResponse().getStatus());
         System.out.println("Content-Type: " + result.getResponse().getContentType());
         System.out.println("Content-Length: " + result.getResponse().getContentLength());
-        
+
         Order updatedOrder = orderRepository.findById(1016L).get();
         System.out.println("Updated Order Invoice URL: " + updatedOrder.getInvoiceUrl());
         if (updatedOrder.getInvoiceUrl() != null) {

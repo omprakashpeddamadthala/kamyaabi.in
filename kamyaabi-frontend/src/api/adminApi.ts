@@ -139,9 +139,6 @@ export const adminApi = {
   deleteProduct: (id: number) =>
     axiosInstance.delete<ApiResponse<void>>(`/api/admin/products/${id}`),
 
-  restoreProduct: (id: number) =>
-    axiosInstance.post<ApiResponse<Product>>(`/api/admin/products/${id}/restore`),
-
   deleteProductImage: (productId: number, imageId: number) =>
     axiosInstance.delete<ApiResponse<void>>(
       `/api/admin/products/${productId}/images/${imageId}`,
@@ -231,9 +228,6 @@ export const adminApi = {
   updateUserStatus: (id: number, status: 'ACTIVE' | 'BLOCKED' | 'REMOVED') =>
     axiosInstance.patch<ApiResponse<AdminUser>>(`/api/admin/users/${id}/status`, { status }),
 
-  getSettings: () =>
-    axiosInstance.get<ApiResponse<Record<string, string>>>('/api/admin/settings'),
-
   getSettingsMetadata: () =>
     axiosInstance.get<ApiResponse<SettingMetadata[]>>('/api/admin/settings/metadata'),
 
@@ -278,9 +272,6 @@ export const adminApi = {
 
   getPackageDimensionSettings: () =>
     axiosInstance.get<ApiResponse<PackageDimensionSetting[]>>('/api/admin/package-dimension-settings'),
-
-  getPackageDimensionSetting: (id: number) =>
-    axiosInstance.get<ApiResponse<PackageDimensionSetting>>(`/api/admin/package-dimension-settings/${id}`),
 
   createPackageDimensionSetting: (data: PackageDimensionSettingRequest) =>
     axiosInstance.post<ApiResponse<PackageDimensionSetting>>('/api/admin/package-dimension-settings', data),

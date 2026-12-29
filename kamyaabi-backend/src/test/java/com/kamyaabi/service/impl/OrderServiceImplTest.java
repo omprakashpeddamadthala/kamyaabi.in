@@ -14,6 +14,7 @@ import com.kamyaabi.event.OrderEventType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -184,7 +185,7 @@ class OrderServiceImplTest {
         assertThat(result.status()).isEqualTo("CONFIRMED");
         verify(cartService).clearCart(1L);
         verify(orderEventPublisher).publishOrderEvent(any(Order.class),
-                org.mockito.ArgumentMatchers.eq(OrderEventType.COD_ORDER_PLACED));
+                ArgumentMatchers.eq(OrderEventType.COD_ORDER_PLACED));
         assertThat(product.getStock()).isEqualTo(98);
     }
 
@@ -265,7 +266,7 @@ class OrderServiceImplTest {
         Pageable pageable = PageRequest.of(0, 10);
         order.setStatus(Order.OrderStatus.PAID);
         Page<Order> orderPage = new PageImpl<>(List.of(order));
-        java.util.List<Order.OrderStatus> statuses = java.util.List.of(Order.OrderStatus.PAID, Order.OrderStatus.SHIPPED);
+        List<Order.OrderStatus> statuses = List.of(Order.OrderStatus.PAID, Order.OrderStatus.SHIPPED);
         when(orderRepository.findByStatusInOrderByCreatedAtDesc(statuses, pageable)).thenReturn(orderPage);
         when(orderMapper.toResponse(order)).thenReturn(orderResponse);
 
@@ -303,8 +304,8 @@ class OrderServiceImplTest {
     void getOrders_withMultipleStatuses_shouldFilterByStatuses() {
         Pageable pageable = PageRequest.of(0, 10);
         Page<Order> orderPage = new PageImpl<>(List.of(order));
-        java.util.List<Order.OrderStatus> statuses =
-                java.util.List.of(Order.OrderStatus.PAID, Order.OrderStatus.SHIPPED);
+        List<Order.OrderStatus> statuses =
+                List.of(Order.OrderStatus.PAID, Order.OrderStatus.SHIPPED);
         when(orderRepository.findByStatusInOrderByCreatedAtDesc(statuses, pageable)).thenReturn(orderPage);
         when(orderMapper.toResponse(order)).thenReturn(orderResponse);
 
